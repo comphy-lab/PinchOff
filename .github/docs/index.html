@@ -340,6 +340,7 @@
           }, 100); // Short delay to ensure DOM is ready
       });
   </script>
+  <meta name="comphy-docs-sanitiser" content="1">
 </head>
 <body id="top">
 <script>
@@ -429,322 +430,347 @@ window.baseDomain = "https://comphy-lab.org/PinchOff";
                                 
                                 
                 
-                <h1
-                id="pinchoff-plateau-rayleigh-pinch-off-in-basilisk">PinchOff:
-                Plateau-Rayleigh Pinch-Off in Basilisk</h1>
-                <p><a href="http://basilisk.fr"><img
-                src="https://img.shields.io/badge/Basilisk-C-blue"
-                alt="Basilisk" /></a></p>
-                <h2 id="overview">Overview</h2>
-                <p>PinchOff contains axisymmetric two-phase VOF
-                simulations of the Rayleigh-Plateau instability and
-                pinch-off scaling of a liquid cylinder. The cases
-                reproduce the similarity laws <span
-                class="math inline">\(r_{min} \sim (t_0 -
-                t)^{2/3}\)</span> and <span
-                class="math inline">\(u_{max} \sim (t_0 -
-                t)^{-1/3}\)</span> using adaptive mesh refinement and
-                interface tracking. Two variants are provided: an
-                inviscid setup (<code>plateau-basilisk-website.c</code>)
-                and a viscous setup
-                (<code>plateau-viscous.c</code>).</p>
-                <p>Background references: Popinet (2009) and Popinet
-                &amp; Antkowiak (2011).</p>
-                <h2 id="physics">Physics</h2>
-                <h3 id="problem-description">Problem Description</h3>
-                <p>A liquid cylinder of radius <span
-                class="math inline">\(R = 0.2\)</span> is perturbed by a
-                sinusoidal mode with wavenumber <span
-                class="math inline">\(k = \pi\)</span> and amplitude
-                <span class="math inline">\(A = 0.1\)</span> in an
-                axisymmetric domain. Surface tension drives the
-                Rayleigh-Plateau instability, leading to necking,
-                pinch-off, and satellite drop formation. The interface
-                is tracked with a VOF field, and the mesh is refined to
-                keep at least five cells across the local radius up to
-                <code>maxlevel = 18</code>.</p>
-                <h3 id="governing-equations">Governing Equations</h3>
-                <p>The solver integrates the axisymmetric incompressible
-                Navier-Stokes equations for two phases with surface
-                tension:</p>
-                <p><span class="math display">\[\nabla \cdot \mathbf{u}
-                = 0\]</span></p>
-                <p><span class="math display">\[\rho\left(\frac{\partial
-                \mathbf{u}}{\partial t} + \mathbf{u} \cdot \nabla
-                \mathbf{u}\right) = -\nabla p + \nabla \cdot (2\mu
-                \mathbf{D}) + \sigma \kappa \delta_s
-                \mathbf{n}\]</span></p>
-                <p>The VOF field <span class="math inline">\(f\)</span>
-                satisfies:</p>
-                <p><span class="math display">\[\frac{\partial
-                f}{\partial t} + \mathbf{u} \cdot \nabla f =
-                0\]</span></p>
-                <h3
-                id="dimensionless-parameters-and-defaults">Dimensionless
-                Parameters and Defaults</h3>
-                <p>The simulations are nondimensionalized with <span
-                class="math inline">\(\sigma = 1\)</span> and <span
-                class="math inline">\(\rho_1 = 1\)</span>. Key defaults
-                are:</p>
-                <table>
-                <thead>
-                <tr class="header">
-                <th>Parameter</th>
-                <th>Meaning</th>
-                <th>plateau-viscous</th>
-                <th>plateau-basilisk-website</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr class="odd">
-                <td><span
-                class="math inline">\(\rho_1/\rho_2\)</span></td>
-                <td>Density ratio</td>
-                <td>100</td>
-                <td>100</td>
-                </tr>
-                <tr class="even">
-                <td><span
-                class="math inline">\(\mu_1/\mu_2\)</span></td>
-                <td>Viscosity ratio</td>
-                <td>100</td>
-                <td>inviscid (default <span class="math inline">\(\mu =
-                0\)</span>)</td>
-                </tr>
-                <tr class="odd">
-                <td><span class="math inline">\(\sigma\)</span></td>
-                <td>Surface tension</td>
-                <td>1</td>
-                <td>1</td>
-                </tr>
-                <tr class="even">
-                <td><span class="math inline">\(R\)</span></td>
-                <td>Initial cylinder radius</td>
-                <td>0.2</td>
-                <td>0.2</td>
-                </tr>
-                <tr class="odd">
-                <td><span class="math inline">\(k\)</span></td>
-                <td>Perturbation wavenumber</td>
-                <td><span class="math inline">\(\pi\)</span></td>
-                <td><span class="math inline">\(\pi\)</span></td>
-                </tr>
-                <tr class="even">
-                <td><span class="math inline">\(A\)</span></td>
-                <td>Perturbation amplitude</td>
-                <td>0.1</td>
-                <td>0.1</td>
-                </tr>
-                <tr class="odd">
-                <td><code>maxlevel</code></td>
-                <td>Max AMR level</td>
-                <td>18</td>
-                <td>18</td>
-                </tr>
-                </tbody>
-                </table>
-                <h2 id="basilisk-required">Basilisk (Required)</h2>
-                <p>First-time install (or reinstall):</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-sL</span> https://raw.githubusercontent.com/comphy-lab/basilisk-C/main/reset_install_basilisk-ref-locked.sh <span class="kw">|</span> <span class="fu">bash</span> <span class="at">-s</span> <span class="at">--</span> <span class="at">--ref</span><span class="op">=</span>v2026-01-29 <span class="at">--hard</span></span></code></pre></div></div>
-                <p>Subsequent runs (reuses existing
-                <code>basilisk/</code> if same ref):</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-sL</span> https://raw.githubusercontent.com/comphy-lab/basilisk-C/main/reset_install_basilisk-ref-locked.sh <span class="kw">|</span> <span class="fu">bash</span> <span class="at">-s</span> <span class="at">--</span> <span class="at">--ref</span><span class="op">=</span>v2026-01-29</span></code></pre></div></div>
-                <blockquote>
-                <p>Note: Replace <code>v2026-01-29</code> with the
-                latest release tag from
-                https://github.com/comphy-lab/basilisk-C/releases.</p>
-                </blockquote>
-                <p>Set <code>BASILISK</code> to the Basilisk
-                <code>src</code> path and keep the Basilisk checkout
-                outside this repository:</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># .project_config (gitignored)</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">BASILISK</span><span class="op">=</span>/path/to/basilisk/src</span></code></pre></div></div>
-                <p>You can also export <code>BASILISK</code> directly in
-                your shell.</p>
-                <h2 id="repository-structure">Repository Structure</h2>
-                <div class="code-block-container"><pre class="plaintext"><code>├── simulationCases/
+                <h1 id="pinchoff-plateau-rayleigh-pinch-off-in-basilisk">PinchOff:
+Plateau-Rayleigh Pinch-Off in Basilisk</h1>
+<p><a href="http://basilisk.fr" rel="noopener noreferrer"><img src="https://img.shields.io/badge/Basilisk-C-blue" alt="Basilisk"></a></p>
+<h2 id="overview">Overview</h2>
+<p>PinchOff provides axisymmetric two-phase VOF simulations of the
+Rayleigh-Plateau instability and pinch-off dynamics of a liquid
+cylinder. The code reproduces the universal similarity scalings <span class="math inline">\(r_{\min} \sim (t_0 - t)^{2/3}\)</span> and <span class="math inline">\(u_{\max} \sim (t_0 - t)^{-1/3}\)</span> using
+adaptive mesh refinement and interface tracking with the Basilisk C
+framework.</p>
+<p>Three simulation variants are included: -
+<code>plateau-basilisk-website.c</code> — inviscid reference case
+(matches <a href="http://basilisk.fr/src/examples/plateau.c" rel="noopener noreferrer">Basilisk
+tutorial</a>) - <code>plateau-viscous.c</code> — viscous extension with
+finite viscosity ratio using manual mesh refinement approach similar to
+the Basilisk tutorial. - <code>plateau-viscous_v2.c</code> — viscous
+extension with finite viscosity ratio, using the adapt wavelet approach
+for mesh refinement. The maximum refinement level increases with time as
+the filament thins before pinhoff.</p>
+<p><strong>Background references</strong>: Popinet (2009), Popinet &amp;
+Antkowiak (2011)</p>
+<h2 id="physical-problem">Physical Problem</h2>
+<h3 id="governing-equations">Governing Equations</h3>
+<p>The solver integrates the axisymmetric incompressible Navier-Stokes
+equations for two immiscible fluids with surface tension:</p>
+<p><span class="math display">\[
+\nabla \cdot \mathbf{u} = 0
+\]</span></p>
+<p><span class="math display">\[
+\rho\left(\frac{\partial \mathbf{u}}{\partial t} + \mathbf{u} \cdot
+\nabla \mathbf{u}\right) = -\nabla p + \nabla \cdot \left(2\mu
+\mathbf{D}\right) + \sigma \kappa \delta_s \mathbf{n}
+\]</span></p>
+<p>The volume fraction field <span class="math inline">\(f\)</span>
+satisfies:</p>
+<p><span class="math display">\[
+\frac{\partial f}{\partial t} + \mathbf{u} \cdot \nabla f = 0
+\]</span></p>
+<p>where <span class="math inline">\(\rho\)</span> and <span class="math inline">\(\mu\)</span> are piecewise-constant densities and
+viscosities, <span class="math inline">\(\sigma\)</span> is the surface
+tension coefficient, <span class="math inline">\(\kappa\)</span> is the
+interface curvature, and <span class="math inline">\(\delta_s\)</span>
+is the interfacial delta function.</p>
+<h3 id="problem-setup">Problem Setup</h3>
+<p>A liquid cylinder of radius <span class="math inline">\(R =
+0.2\)</span> is perturbed by a sinusoidal mode:</p>
+<p><span class="math display">\[
+r(x, t=0) = R \left(1 + A \sin(kx)\right)
+\]</span></p>
+<p>with wavenumber <span class="math inline">\(k = \pi\)</span> and
+amplitude <span class="math inline">\(A = 0.1\)</span>. Surface tension
+drives the Rayleigh-Plateau instability, leading to necking, pinch-off,
+and satellite drop formation.</p>
+<p>The interface is tracked with a VOF field, and the mesh is adapted to
+maintain at least five grid cells across the local cylinder radius, up
+to <code>maxlevel = 18</code>.</p>
+<h3 id="dimensionless-parameters">Dimensionless Parameters</h3>
+<p>Simulations are nondimensionalized with <span class="math inline">\(\sigma = 1\)</span> and <span class="math inline">\(\rho_1 = 1\)</span>. Key parameters:</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Meaning</th>
+<th>plateau-viscous</th>
+<th>plateau-basilisk-website</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math inline">\(\rho_1/\rho_2\)</span></td>
+<td>Density ratio</td>
+<td>100</td>
+<td>100</td>
+</tr>
+<tr>
+<td><span class="math inline">\(\mu_1/\mu_2\)</span></td>
+<td>Viscosity ratio</td>
+<td>100</td>
+<td>0 (inviscid)</td>
+</tr>
+<tr>
+<td><span class="math inline">\(\sigma\)</span></td>
+<td>Surface tension</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td><span class="math inline">\(R\)</span></td>
+<td>Cylinder radius</td>
+<td>0.2</td>
+<td>0.2</td>
+</tr>
+<tr>
+<td><span class="math inline">\(k\)</span></td>
+<td>Wavenumber</td>
+<td><span class="math inline">\(\pi\)</span></td>
+<td><span class="math inline">\(\pi\)</span></td>
+</tr>
+<tr>
+<td><span class="math inline">\(A\)</span></td>
+<td>Perturbation amplitude</td>
+<td>0.1</td>
+<td>0.1</td>
+</tr>
+<tr>
+<td><code>maxlevel</code></td>
+<td>Max AMR level</td>
+<td>18</td>
+<td>18</td>
+</tr>
+</tbody>
+</table>
+<h2 id="prerequisites">Prerequisites</h2>
+<h3 id="basilisk-installation">Basilisk Installation</h3>
+<p>PinchOff requires the <a href="http://basilisk.fr" rel="noopener noreferrer">Basilisk C</a>
+solver. Install or update to a locked reference:</p>
+<p><strong>First-time install</strong> (or reinstall):</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">curl</span> <span class="at">-sL</span> https://raw.githubusercontent.com/comphy-lab/basilisk-C/main/reset_install_basilisk-ref-locked.sh <span class="kw">|</span> <span class="fu">bash</span> <span class="at">-s</span> <span class="at">--</span> <span class="at">--ref</span><span class="op">=</span>v2026-01-29 <span class="at">--hard</span></span></code></pre></div></div>
+<p><strong>Subsequent runs</strong> (reuses existing
+<code>basilisk/</code> if same ref):</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">curl</span> <span class="at">-sL</span> https://raw.githubusercontent.com/comphy-lab/basilisk-C/main/reset_install_basilisk-ref-locked.sh <span class="kw">|</span> <span class="fu">bash</span> <span class="at">-s</span> <span class="at">--</span> <span class="at">--ref</span><span class="op">=</span>v2026-01-29</span></code></pre></div></div>
+<blockquote>
+<p><strong>Note</strong>: Replace <code>v2026-01-29</code> with the
+latest release tag from <a href="https://github.com/comphy-lab/basilisk-C/releases" rel="noopener noreferrer">comphy-lab/basilisk-C/releases</a>.</p>
+</blockquote>
+<h3 id="environment-configuration">Environment Configuration</h3>
+<p>Set the <code>BASILISK</code> environment variable to the Basilisk
+<code>src</code> directory. Keep the Basilisk checkout
+<strong>outside</strong> this repository.</p>
+<p><strong>Option 1</strong>: Local config file (gitignored,
+repo-specific)</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># .project_config</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="bu">export</span> <span class="va">BASILISK</span><span class="op">=</span>/path/to/basilisk/src</span></code></pre></div></div>
+<p><strong>Option 2</strong>: Shell environment (global)</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="bu">export</span> <span class="va">BASILISK</span><span class="op">=</span>/path/to/basilisk/src  <span class="co"># Add to ~/.bashrc or ~/.zshrc</span></span></code></pre></div></div>
+<h2 id="repository-structure">Repository Structure</h2>
+<div class="code-block-container"><pre class="plaintext"><code>PinchOff/
+├── simulationCases/          Simulation entry points
 │   ├── plateau-basilisk-website.c
 │   ├── plateau-viscous.c
-│   ├── runCode.sh
-│   └── Makefile
-└── .github/                  Website assets and workflows</code></pre></div>
-                <p><code>src-local/</code> and <code>postProcess/</code>
-                are not present currently.</p>
-                <h2 id="running-the-code">Running the Code</h2>
-                <h3 id="using-scripts-recommended">Using Scripts
-                (Recommended)</h3>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> simulationCases</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># MPI run (4 ranks) using the default script</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="ex">./runCode.sh</span> plateau-viscous</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Visualization build/run (single rank, OpenGL)</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="ex">./runCode.sh</span> <span class="at">--view</span> plateau-viscous</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Inviscid variant</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="ex">./runCode.sh</span> plateau-basilisk-website</span></code></pre></div></div>
-                <p><code>runCode.sh</code> expects a
-                <code>.project_config</code> file in the repo root (used
-                to set <code>BASILISK</code>) and a working
-                <code>qcc</code>. The script defaults to
-                <code>plateau</code>; this repository does not include
-                <code>plateau.c</code>, so pass the case name
-                explicitly.</p>
-                <h3 id="manual-compilation">Manual Compilation</h3>
-                <p><strong>Basilisk Makefile (serial):</strong></p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> <span class="at">-C</span> simulationCases plateau-viscous</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./simulationCases/plateau-viscous</span></span></code></pre></div></div>
-                <p>Note: <code>runCode.sh</code> creates
-                <code>simulationCases/&lt;case&gt;/</code> output
-                directories. In a clean clone,
-                <code>make -C simulationCases &lt;case&gt;</code> builds
-                an executable with the same name. If a directory with
-                that name already exists, prefer <code>runCode.sh</code>
-                or build into a different target name.</p>
-                <p><strong>Serial qcc:</strong></p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">qcc</span> <span class="at">-O2</span> <span class="at">-Wall</span> <span class="at">-disable-dimensions</span> simulationCases/plateau-viscous.c <span class="at">-o</span> plateau-viscous <span class="at">-lm</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./plateau-viscous</span></span></code></pre></div></div>
-                <p><strong>OpenMP (shared memory):</strong></p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">qcc</span> <span class="at">-O2</span> <span class="at">-Wall</span> <span class="at">-disable-dimensions</span> <span class="at">-fopenmp</span> simulationCases/plateau-viscous.c <span class="at">-o</span> plateau-viscous <span class="at">-lm</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">OMP_NUM_THREADS</span><span class="op">=</span>8</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./plateau-viscous</span></span></code></pre></div></div>
-                <p><strong>MPI (distributed memory):</strong></p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="va">CC99</span><span class="op">=</span><span class="st">&#39;mpicc -std=c99&#39;</span> <span class="ex">qcc</span> <span class="at">-Wall</span> <span class="at">-O2</span> <span class="at">-D_MPI</span><span class="op">=</span>1 <span class="at">-disable-dimensions</span> simulationCases/plateau-viscous.c <span class="at">-o</span> plateau-viscous <span class="at">-lm</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">mpirun</span> <span class="at">-np</span> 4 ./plateau-viscous</span></code></pre></div></div>
-                <p><strong>Visualization build (OpenGL):</strong></p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">qcc</span> <span class="at">-O2</span> <span class="at">-Wall</span> <span class="at">-disable-dimensions</span> simulationCases/plateau-viscous.c <span class="at">-o</span> plateau-viscous <span class="at">-L</span><span class="va">$BASILISK</span>/gl <span class="at">-lglutils</span> <span class="at">-lfb_tiny</span> <span class="at">-lm</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./plateau-viscous</span></span></code></pre></div></div>
-                <h3 id="parameters-compile-time">Parameters
-                (Compile-Time)</h3>
-                <p>These cases use compile-time constants. Edit them in
-                the <code>.c</code> files and recompile:</p>
-                <table>
-                <thead>
-                <tr class="header">
-                <th>Parameter</th>
-                <th>Location</th>
-                <th>Description</th>
-                <th>Default</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr class="odd">
-                <td><code>maxlevel</code></td>
-                <td>plateau-*.c</td>
-                <td>Maximum AMR level</td>
-                <td>18</td>
-                </tr>
-                <tr class="even">
-                <td><code>R</code></td>
-                <td>plateau-*.c</td>
-                <td>Base radius</td>
-                <td>0.2</td>
-                </tr>
-                <tr class="odd">
-                <td><code>k</code></td>
-                <td>plateau-*.c</td>
-                <td>Perturbation wavenumber</td>
-                <td>pi</td>
-                </tr>
-                <tr class="even">
-                <td><code>A</code></td>
-                <td>plateau-*.c</td>
-                <td>Perturbation amplitude</td>
-                <td>0.1</td>
-                </tr>
-                <tr class="odd">
-                <td><code>rho1</code>, <code>rho2</code></td>
-                <td>plateau-*.c</td>
-                <td>Densities</td>
-                <td>1, 1e-2</td>
-                </tr>
-                <tr class="even">
-                <td><code>mu1</code>, <code>mu2</code></td>
-                <td>plateau-viscous.c</td>
-                <td>Viscosities</td>
-                <td>1e-2, 1e-4</td>
-                </tr>
-                <tr class="odd">
-                <td><code>sigma</code></td>
-                <td>plateau-*.c</td>
-                <td>Surface tension</td>
-                <td>1</td>
-                </tr>
-                </tbody>
-                </table>
-                <h3 id="hpc-cluster-execution">HPC Cluster
-                Execution</h3>
-                <p>Use your scheduler to launch the MPI binary, for
-                example:</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">srun</span> <span class="at">-n</span> 4 ./plateau-viscous</span></code></pre></div></div>
-                <h2 id="post-processing">Post-Processing</h2>
-                <p>Outputs are written in the run directory:</p>
-                <ul>
-                <li><code>prof-&lt;t&gt;</code>: interface profiles from
-                <code>output_facets</code></li>
-                <li><code>movie.mp4</code>: interface and mesh
-                visualization (when using <code>view.h</code>)</li>
-                <li><code>log</code>: time series of
-                <code>(t, r_min, u_max)</code> when you redirect
-                stderr</li>
-                </ul>
-                <p>Example:</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./plateau-viscous</span> <span class="dv">2</span><span class="op">&gt;</span> log</span></code></pre></div></div>
-                <p>Use the gnuplot snippets in the case headers to fit
-                the scaling laws from <code>log</code>.</p>
-                <h2 id="citation">Citation</h2>
-                <p>If you use this code, please cite Basilisk and the
-                relevant pinch-off literature. Add paper and software
-                DOIs here when available.</p>
-                <h3 id="paper">Paper</h3>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bibtex"><code class="sourceCode bibtex"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="va">@article</span>{<span class="ot">TBD</span>,</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">title</span> = {TBD},</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">author</span> = {TBD},</span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">journal</span> = {TBD},</span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">year</span> = {TBD},</span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">doi</span> = {TBD}</span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div></div>
-                <h3 id="software">Software</h3>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bibtex"><code class="sourceCode bibtex"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co">@software{PinchOffTBD,</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="co">  title = {PinchOff: Plateau-Rayleigh pinch-off in Basilisk},</span></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="co">  author = {TBD},</span></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co">  year = {2026},</span></span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="co">  url = {https://github.com/&lt;org&gt;/&lt;repo&gt;},</span></span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="co">  note = {Add Zenodo DOI when available}</span></span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="co">}</span></span></code></pre></div></div>
-                <h2 id="authors">Authors</h2>
-                <ul>
-                <li>TBD (add authors and affiliations)</li>
-                </ul>
-                <h2 id="license">License</h2>
-                <p>No LICENSE file is included yet. Add a LICENSE file
-                to clarify reuse.</p>
-                <h2 id="generated-documentation">Generated
-                Documentation</h2>
-                <h3 id="simulationcases">simulationCases</h3>
-                <ul>
-                <li><a
-                href="simulationCases/Makefile.html">simulationCases/Makefile</a></li>
-                <li><a
-                href="simulationCases/plateau-basilisk-website.c.html">simulationCases/plateau-basilisk-website.c</a></li>
-                <li><a
-                href="simulationCases/plateau-viscous.c.html">simulationCases/plateau-viscous.c</a></li>
-                <li><a
-                href="simulationCases/runCode.sh.html">simulationCases/runCode.sh</a></li>
-                </ul>
+│   ├── runCode.sh           Wrapper script (MPI/OpenGL builds)
+│   └── Makefile             Basilisk Makefile
+├── .github/                 Website generation and workflows
+│   ├── docs/               Generated site output
+│   ├── assets/             CSS, JS, fonts for docs
+│   └── workflows/          CI/CD for documentation
+├── AGENTS.md               Agent/build instructions
+└── README.md               This file</code></pre></div>
+<p><strong>Note</strong>: <code>src-local/</code> and
+<code>postProcess/</code> directories are not currently present.</p>
+<h2 id="building-and-running">Building and Running</h2>
+<h3 id="quick-start-recommended">Quick Start (Recommended)</h3>
+<p>Use the provided shell script for MPI or visualization builds:</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="bu">cd</span> simulationCases</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># MPI run (4 processes)</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">./runCode.sh</span> plateau-viscous</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># Visualization build with OpenGL</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">./runCode.sh</span> <span class="at">--view</span> plateau-viscous</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># Inviscid variant</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">./runCode.sh</span> plateau-basilisk-website</span></code></pre></div></div>
+<p><strong>Requirements</strong>: - <code>.project_config</code> file in
+repo root (or <code>BASILISK</code> environment variable) -
+<code>qcc</code> compiler in <code>$PATH</code></p>
+<p><strong>Note</strong>: The script defaults to a case named
+<code>plateau</code> (not included). Always specify the case name
+explicitly.</p>
+<h3 id="manual-compilation">Manual Compilation</h3>
+<h4 id="basilisk-makefile-serial">Basilisk Makefile (Serial)</h4>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="fu">make</span> <span class="at">-C</span> simulationCases plateau-viscous</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">./simulationCases/plateau-viscous</span></span></code></pre></div></div>
+<blockquote>
+<p><strong>Caution</strong>: If a directory
+<code>simulationCases/plateau-viscous/</code> already exists (from a
+previous run), the Makefile may fail. Use <code>runCode.sh</code> or
+build with a different target name.</p>
+</blockquote>
+<h4 id="serial-qcc">Serial (qcc)</h4>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">qcc</span> <span class="at">-O2</span> <span class="at">-Wall</span> <span class="at">-disable-dimensions</span> simulationCases/plateau-viscous.c <span class="at">-o</span> plateau-viscous <span class="at">-lm</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">./plateau-viscous</span></span></code></pre></div></div>
+<h4 id="openmp-shared-memory">OpenMP (Shared Memory)</h4>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">qcc</span> <span class="at">-O2</span> <span class="at">-Wall</span> <span class="at">-disable-dimensions</span> <span class="at">-fopenmp</span> simulationCases/plateau-viscous.c <span class="at">-o</span> plateau-viscous <span class="at">-lm</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="bu">export</span> <span class="va">OMP_NUM_THREADS</span><span class="op">=</span>8</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">./plateau-viscous</span></span></code></pre></div></div>
+<h4 id="mpi-distributed-memory">MPI (Distributed Memory)</h4>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="va">CC99</span><span class="op">=</span><span class="st">'mpicc -std=c99'</span> <span class="ex">qcc</span> <span class="at">-Wall</span> <span class="at">-O2</span> <span class="at">-D_MPI</span><span class="op">=</span>1 <span class="at">-disable-dimensions</span> <span class="dt">\</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    simulationCases/plateau-viscous.c <span class="at">-o</span> plateau-viscous <span class="at">-lm</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">mpirun</span> <span class="at">-np</span> 4 ./plateau-viscous</span></code></pre></div></div>
+<h4 id="visualization-build-opengl">Visualization Build (OpenGL)</h4>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">qcc</span> <span class="at">-O2</span> <span class="at">-Wall</span> <span class="at">-disable-dimensions</span> simulationCases/plateau-viscous.c <span class="at">-o</span> plateau-viscous <span class="dt">\</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="at">-L</span><span class="va">$BASILISK</span>/gl <span class="at">-lglutils</span> <span class="at">-lfb_tiny</span> <span class="at">-lm</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">./plateau-viscous</span></span></code></pre></div></div>
+<h3 id="compile-time-parameters">Compile-Time Parameters</h3>
+<p>Parameters are defined as constants in the source files. Edit and
+recompile to change:</p>
+<table>
+<colgroup>
+<col style="width:25%">
+<col style="width:23%">
+<col style="width:30%">
+<col style="width:20%">
+</colgroup>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Location</th>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>maxlevel</code></td>
+<td><code>plateau-*.c</code></td>
+<td>Maximum AMR level</td>
+<td>18</td>
+</tr>
+<tr>
+<td><code>R</code></td>
+<td><code>plateau-*.c</code></td>
+<td>Cylinder radius</td>
+<td>0.2</td>
+</tr>
+<tr>
+<td><code>k</code></td>
+<td><code>plateau-*.c</code></td>
+<td>Perturbation wavenumber</td>
+<td><span class="math inline">\(\pi\)</span></td>
+</tr>
+<tr>
+<td><code>A</code></td>
+<td><code>plateau-*.c</code></td>
+<td>Perturbation amplitude</td>
+<td>0.1</td>
+</tr>
+<tr>
+<td><code>rho1</code>, <code>rho2</code></td>
+<td><code>plateau-*.c</code></td>
+<td>Phase densities</td>
+<td>1, 0.01</td>
+</tr>
+<tr>
+<td><code>mu1</code>, <code>mu2</code></td>
+<td><code>plateau-viscous.c</code></td>
+<td>Phase viscosities</td>
+<td>0.01, 0.0001</td>
+</tr>
+<tr>
+<td><code>sigma</code></td>
+<td><code>plateau-*.c</code></td>
+<td>Surface tension</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>tpinch</code></td>
+<td><code>plateau-*.c</code></td>
+<td>Approximate pinch-off time</td>
+<td>0.75626</td>
+</tr>
+</tbody>
+</table>
+<h3 id="hpc-execution">HPC Execution</h3>
+<p>Launch MPI binaries with your cluster scheduler:</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># SLURM example</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">srun</span> <span class="at">-n</span> 16 ./plateau-viscous</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># PBS/Torque example</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">mpirun</span> <span class="at">-np</span> 16 ./plateau-viscous</span></code></pre></div></div>
+<h2 id="output-and-post-processing">Output and Post-Processing</h2>
+<h3 id="output-files">Output Files</h3>
+<p>Simulations write the following files in the run directory:</p>
+<ul>
+<li><code>log</code> — time series of <span class="math inline">\((t,
+r_{\min}, u_{\max})\)</span> written to stderr</li>
+<li><code>prof-&lt;t&gt;</code> — interface profiles at specific times
+(from <code>output_facets</code>)</li>
+<li><code>movie.mp4</code> — interface and mesh animation (when using
+<code>view.h</code>)</li>
+</ul>
+<p><strong>Example</strong>: Capture time series to a log file:</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">./plateau-viscous</span> <span class="dv">2</span><span class="op">&gt;</span> log</span></code></pre></div></div>
+<h3 id="scaling-analysis">Scaling Analysis</h3>
+<p>Use the gnuplot fitting scripts embedded in the C file headers to
+extract similarity exponents from <code>log</code>:</p>
+<div class="code-block-container"><pre class="gnuplot"><code># Define breakup time as the time when axial velocity is maximum
+t0="`awk '{ if (NF == 3 &amp;&amp; $3 &gt; max) { max = $3; t0 = $1; } } END{ print t0 }' &lt; log`"
+
+# Fit minimum radius scaling
+set logscale
+fit [1e-7:1e-3] a*x**(2./3.) 'log' u (t0 - $1):2 via a
+plot [1e-8:][1./2**18:]'log' u (t0 - $1):2 ps 0.5, a*x**(2./3.)
+
+# Fit maximum velocity scaling
+fit [1e-7:1e-3] a*x**(-1./3.) 'log' u (t0 - $1):3 via a
+plot [1e-8:]'log' u (t0 - $1):3 ps 0.5, a*x**(-1./3.)</code></pre></div>
+<p>The fits should yield exponents <span class="math inline">\(2/3\)</span> and <span class="math inline">\(-1/3\)</span> over several orders of
+magnitude.</p>
+<h2 id="citation">Citation</h2>
+<p>If you use this code, please cite the Basilisk solver and the
+relevant literature on pinch-off similarity solutions.</p>
+<h3 id="paper">Paper</h3>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bibtex"><code class="sourceCode bibtex"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="va">@article</span>{<span class="ot">PinchOffPaper</span>,</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="dt">title</span>   = {TBD},</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="dt">author</span>  = {TBD},</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="dt">journal</span> = {TBD},</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="dt">year</span>    = {TBD},</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="dt">doi</span>     = {TBD}</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>}</span></code></pre></div></div>
+<h3 id="software">Software</h3>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bibtex"><code class="sourceCode bibtex"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">@software{PinchOff,</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">  title   = {PinchOff: Plateau-Rayleigh Pinch-Off in Basilisk},</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">  author  = {TBD},</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">  year    = {2026},</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">  url     = {https://github.com/&lt;org&gt;/&lt;repo&gt;},</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">  note    = {Zenodo DOI: TBD}</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">}</span></span></code></pre></div></div>
+<h3 id="references">References</h3>
+<ul>
+<li>Popinet, S. (2009). “An accurate adaptive solver for
+surface-tension-driven interfacial flows.” <em>J. Comput. Phys.</em>,
+<strong>228</strong>(16), 5838–5866. <a href="https://doi.org/10.1016/j.jcp.2009.04.042" rel="noopener noreferrer">doi:10.1016/j.jcp.2009.04.042</a></li>
+<li>Popinet, S., &amp; Antkowiak, A. (2011). “Numerical simulation of a
+viscous liquid pinch-off.” <em>Journal TBD</em>. [Reference details
+TBD]</li>
+</ul>
+<h2 id="authors">Authors</h2>
+<p><strong>TBD</strong> — Add author names and affiliations.</p>
+<h2 id="license">License</h2>
+<p><strong>TBD</strong> — No LICENSE file is currently included. Add a
+LICENSE file to clarify terms of use and redistribution.</p>
+<h2 id="generated-documentation">Generated Documentation</h2>
+<h3 id="simulationcases">simulationCases</h3>
+<ul>
+<li><a href="simulationCases/Makefile.html" rel="noopener noreferrer">simulationCases/Makefile</a></li>
+<li><a href="simulationCases/plateau-basilisk-website.c.html" rel="noopener noreferrer">simulationCases/plateau-basilisk-website.c</a></li>
+<li><a href="simulationCases/plateau-viscous.c.html" rel="noopener noreferrer">simulationCases/plateau-viscous.c</a></li>
+<li><a href="simulationCases/plateau-viscous_v2.c.html" rel="noopener noreferrer">simulationCases/plateau-viscous_v2.c</a></li>
+<li><a href="simulationCases/runCode.sh.html" rel="noopener noreferrer">simulationCases/runCode.sh</a></li>
+</ul>
+
             </div>
         </main>
 
